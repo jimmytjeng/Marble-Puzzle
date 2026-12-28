@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marble Circuit PWA</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #0f172a; color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    header {
+      background-color: #1e293b; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; }
+    button {
+      cursor: pointer; font-family: inherit; border: none;
+      border-radius: 6px; padding: 6px 12px; font-size: 0.8rem; font-weight: 600;
+    }
+    .btn-primary { background-color: #2563eb; color: #fff; }
+    .btn-success { background-color: #16a34a; color: #fff; }
+    .btn-secondary { background-color: #334155; color: #cbd5e1; }
+    .btn-secondary.active { background-color: #0284c7; color: #fff; }
+    main {
+      flex: 1; max-width: 480px; width: 100%; margin: 0 auto;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .controls-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1e293b; padding: 8px 12px; border-radius: 8px; border: 1px solid #334155;
+      font-size: 0.85rem;
+    }
+    .level-select {
+      background: #0f172a; color: #f8fafc; border: 1px solid #475569;
+      padding: 4px 8px; border-radius: 4px; font-weight: 600;
+    }
+    .toggles-bar { display: flex; gap: 8px; }
+    .buckets-bar {
+      background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 8px 12px;
+    }
+    .buckets-title {
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: #94a3b8; margin-bottom: 6px; text-align: center;
+    }
+    .buckets-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; }
+    .bucket-box { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 6px 2px; }
+    .bucket-label { font-size: 0.7rem; color: #94a3b8; }
+    .bucket-score { font-size: 0.85rem; font-weight: 700; margin-top: 2px; }
+    #boardContainer {
+      background: #1e293b; border: 1px solid #334155; padding: 12px; border-radius: 12px;
+    }
+    svg { width: 100%; height: auto; display: block; }
+    .action-bar { display: flex; gap: 10px; }
+    .action-bar button { flex: 1; padding: 10px; font-size: 0.9rem; }
+    .tray-container { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px; }
+    .tray-title {
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: #94a3b8; margin-bottom: 8px; text-align: center;
+    }
+    .tray-tiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 50px; align-items: center; }
+    .tray-tile {
+      width: 44px; height: 44px; border-radius: 8px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 0.8rem; border: 2px solid transparent;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .tray-tile.selected { border-color: #38bdf8; transform: scale(1.05); }
+    #status { text-align: center; font-size: 0.8rem; font-family: monospace; color: #fbbf24; min-height: 1.2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Marble Circuit</h1>
+    <button id="btnNew" class="btn-primary">New Puzzle</button>
+  </header>
+  
+  <main>
+    <div id="status">Engine Ready</div>
+    
+    <div class="controls-bar">
+      <div>
+        <label for="levelSelect">Level: </label>
+        <select id="levelSelect" class="level-select">
+          <option value="1">Level 1</option>
+          <option value="2">Level 2</option>
+          <option value="3">Level 3</option>
+          <option value="4">Level 4</option>
+          <option value="5">Level 5</option>
+          <option value="6">Level 6</option>
+          <option value="7">Level 7</option>
+          <option value="8">Level 8</option>
+          <option value="9">Level 9</option>
+        </select>
+      </div>
+      <div class="toggles-bar">
+        <button id="btnTogglePath" class="btn-secondary">Path Hint</button>
+        <button id="btnToggleTile" class="btn-secondary">Tile Hint</button>
+      </div>
+    </div>
+
+    <div class="buckets-bar">
+      <div class="buckets-title">5-Bucket Targets vs Actual</div>
+      <div class="buckets-grid">
+        <div class="bucket-box"><div class="bucket-label">B1</div><div id="b0Score" class="bucket-score">0/0</div></div>
+        <div class="bucket-box"><div class="bucket-label">B2</div><div id="b1Score" class="bucket-score">0/0</div></div>
+        <div class="bucket-box"><div class="bucket-label">B3</div><div id="b2Score" class="bucket-score">0/0</div></div>
+        <div class="bucket-box"><div class="bucket-label">B4</div><div id="b3Score" class="bucket-score">0/0</div></div>
+        <div class="bucket-box"><div class="bucket-label">B5</div><div id="b4Score" class="bucket-score">0/0</div></div>
+      </div>
+    </div>
+
+    <div id="boardContainer">
+      <svg id="svgBoard" viewBox="0 0 400 420"></svg>
+    </div>
+
+    <div class="action-bar">
+      <button id="btnRelease" class="btn-success">Release Marbles</button>
+      <button id="btnReset" class="btn-secondary">Reset Board</button>
+    </div>
+
+    <div class="tray-container">
+      <div class="tray-title">Tile Tray (Tap to select & place)</div>
+      <div id="tray" class="tray-tiles"></div>
+    </div>
+  </main>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(e => console.error(e));
+      });
+    }
+  </script>
+  <script src="game.js"></script>
+</body>
+</html>
+
