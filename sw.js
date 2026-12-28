@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marble-circuit-v3';
+const CACHE_NAME = 'marble-circuit-v1.1';
 const ASSETS = [
   './index.html',
   './manifest.json',

@@ -9,20 +9,20 @@ const TILE_TYPES = {
 const TILE_COUNTS = { PURPLE: 3, GREEN: 3, YELLOW: 2, ORANGE: 2 };
 
 const BOARD_COORDS = [
-  {x: 200, y: 80,  row: 0, col: 0},
-  {x: 150, y: 160, row: 1, col: 0},
-  {x: 250, y: 160, row: 1, col: 1},
-  {x: 100, y: 240, row: 2, col: 0},
-  {x: 200, y: 240, row: 2, col: 1},
-  {x: 300, y: 240, row: 2, col: 2},
-  {x: 50,  y: 320, row: 3, col: 0},
-  {x: 150, y: 320, row: 3, col: 1},
-  {x: 250, y: 320, row: 3, col: 2},
-  {x: 350, y: 320, row: 3, col: 3}
+  {x: 200, y: 70,  row: 0, col: 0},
+  {x: 155, y: 135, row: 1, col: 0},
+  {x: 245, y: 135, row: 1, col: 1},
+  {x: 110, y: 200, row: 2, col: 0},
+  {x: 200, y: 200, row: 2, col: 1},
+  {x: 290, y: 200, row: 2, col: 2},
+  {x: 65,  y: 265, row: 3, col: 0},
+  {x: 155, y: 265, row: 3, col: 1},
+  {x: 245, y: 265, row: 3, col: 2},
+  {x: 335, y: 265, row: 3, col: 3}
 ];
 
-const TOP_LANES = [70, 110, 150, 190, 230, 270, 310, 350];
-const BUCKET_X = [60, 130, 200, 270, 340];
+const TOP_LANES = [44, 88, 133, 178, 222, 267, 311, 356];
+const BUCKET_X = [80, 140, 200, 260, 320];
 
 let board = Array(10).fill(null);
 let solution = Array(10).fill(null);
@@ -119,19 +119,20 @@ function initGame() {
 }
 
 const TOP_LANE_MAP = [
-  { laneIdx: 0, startX: 25,  targetSlot: 6, targetPort: 'NW' },
-  { laneIdx: 1, startX: 75,  targetSlot: 3, targetPort: 'NW' },
-  { laneIdx: 2, startX: 125, targetSlot: 1, targetPort: 'NW' },
-  { laneIdx: 3, startX: 184, targetSlot: 0, targetPort: 'NW' },
-  { laneIdx: 4, startX: 216, targetSlot: 0, targetPort: 'NE' },
-  { laneIdx: 5, startX: 275, targetSlot: 2, targetPort: 'NE' },
-  { laneIdx: 6, startX: 325, targetSlot: 5, targetPort: 'NE' },
-  { laneIdx: 7, startX: 375, targetSlot: 9, targetPort: 'NE' }
+  { laneIdx: 0, startX: TOP_LANES[0], targetSlot: 6, targetPort: 'NW' },
+  { laneIdx: 1, startX: TOP_LANES[1], targetSlot: 3, targetPort: 'NW' },
+  { laneIdx: 2, startX: TOP_LANES[2], targetSlot: 1, targetPort: 'NW' },
+  { laneIdx: 3, startX: TOP_LANES[3], targetSlot: 0, targetPort: 'NW' },
+  { laneIdx: 4, startX: TOP_LANES[4], targetSlot: 0, targetPort: 'NE' },
+  { laneIdx: 5, startX: TOP_LANES[5], targetSlot: 2, targetPort: 'NE' },
+  { laneIdx: 6, startX: TOP_LANES[6], targetSlot: 5, targetPort: 'NE' },
+  { laneIdx: 7, startX: TOP_LANES[7], targetSlot: 9, targetPort: 'NE' }
 ];
 
 function runFullSimulation(currentBoard) {
   let buckets = [0, 0, 0, 0, 0];
   let allPaths = [];
+  let laneBuckets = [];
 
   TOP_LANE_MAP.forEach((lane) => {
     let startCoord = BOARD_COORDS[lane.targetSlot];
@@ -146,6 +147,7 @@ function runFullSimulation(currentBoard) {
 
     let currSlot = lane.targetSlot;
     let currPort = lane.targetPort;
+    let assignedBucket = 0;
 
     while (currSlot !== null && currSlot !== undefined) {
       let tile = currentBoard[currSlot];
@@ -184,9 +186,10 @@ function runFullSimulation(currentBoard) {
                    (currSlot === 7) ? (exitPort === 'SW' ? 1 : 2) :
                    (currSlot === 8) ? (exitPort === 'SW' ? 2 : 3) :
                    (exitPort === 'SW' ? 3 : 4);
+        assignedBucket = bIdx;
         buckets[bIdx]++;
         let finalX = BUCKET_X[bIdx];
-        pathPoints.push({ x: finalX, y: 380 });
+        pathPoints.push({ x: finalX, y: 320 });
         break;
       }
 
@@ -203,9 +206,10 @@ function runFullSimulation(currentBoard) {
     }
 
     allPaths.push(pathPoints);
+    laneBuckets.push(assignedBucket);
   });
 
-  return { buckets, paths: allPaths };
+  return { buckets, paths: allPaths, laneBuckets };
 }
 
 
@@ -223,7 +227,7 @@ function render() {
         <feComposite in="SourceGraphic" in2="blur" operator="over"/>
       </filter>
     </defs>
-    <rect x="0" y="0" width="400" height="420" fill="#0f172a" rx="16"/>
+    <rect x="0" y="0" width="400" height="350" fill="#0f172a" rx="16"/>
   `;
 
   TOP_LANE_MAP.forEach((lane) => {
@@ -281,8 +285,8 @@ function render() {
     let x1 = lead.port.includes('W') ? c.x - 16 : c.x + 16;
     let y1 = c.y + 16;
     let x2 = BUCKET_X[lead.bucketIdx];
-    let y2 = 380;
-    html += `<path d="M ${x1} ${y1} Q ${(x1+x2)/2} ${y1 + 15} ${x2} ${y2}" fill="none" stroke="#334155" stroke-width="2.5" stroke-dasharray="2,2"/>`;
+    let y2 = 320;
+    html += `<path d="M ${x1} ${y1} Q ${(x1+x2)/2} ${y1 + 10} ${x2} ${y2}" fill="none" stroke="#334155" stroke-width="2.5" stroke-dasharray="2,2"/>`;
   });
   if (showPathHint) {
     let sim = runFullSimulation(board);
@@ -293,15 +297,14 @@ function render() {
     });
   }
 
-  const bucketColors = ['#f43f5e', '#fb923c', '#fbbf24', '#4ade80', '#38bdf8'];
   BUCKET_X.forEach((bx, idx) => {
     let isMatch = actualBuckets[idx] === targetBuckets[idx];
     let strokeCol = isMatch ? '#4ade80' : '#475569';
+    let textCol = isMatch ? '#4ade80' : '#cbd5e1';
     html += `
-      <g transform="translate(${bx}, 380)">
-        <rect x="-28" y="0" width="56" height="30" rx="6" fill="#1e293b" stroke="${strokeCol}" stroke-width="2"/>
-        <text x="0" y="14" font-size="10" fill="${bucketColors[idx]}" text-anchor="middle" font-weight="bold">B${idx+1}</text>
-        <text x="0" y="25" font-size="9" fill="#cbd5e1" text-anchor="middle">${actualBuckets[idx]}/${targetBuckets[idx]}</text>
+      <g transform="translate(${bx}, 320)">
+        <rect x="-24" y="0" width="48" height="24" rx="5" fill="#1e293b" stroke="${strokeCol}" stroke-width="2"/>
+        <text x="0" y="15" font-size="10" fill="${textCol}" text-anchor="middle" font-weight="bold">${actualBuckets[idx]}/${targetBuckets[idx]}</text>
       </g>
     `;
   });
@@ -325,7 +328,6 @@ function render() {
       html += `
         <polygon points="0,-32 32,0 0,32 -32,0" fill="${tileDef.color}" stroke="${strokeCol}" stroke-width="${strokeWidth}"/>
         ${tilePaths}
-        <text x="0" y="-21" font-size="10" fill="${tileDef.textCol}" text-anchor="middle" font-weight="bold">${t[0]}</text>
       `;
       if (isLocked) {
         html += `<text x="18" y="-12" font-size="10" fill="#e2e8f0" text-anchor="middle">🔒</text>`;
@@ -333,7 +335,6 @@ function render() {
     } else {
       html += `
         <polygon points="0,-30 30,0 0,30 -30,0" fill="#1e293b" stroke="${strokeCol}" stroke-width="${strokeWidth}" stroke-dasharray="4,2"/>
-        <text x="0" y="4" font-size="10" fill="#64748b" text-anchor="middle">${idx}</text>
       `;
     }
     html += `</g>`;
@@ -411,10 +412,13 @@ function releaseMarbles() {
   updateStatus('Releasing marbles sequentially...');
   let sim = runFullSimulation(board);
   let paths = sim.paths;
+  let laneBuckets = sim.laneBuckets;
   let currentStep = 0;
   let maxSteps = 80;
   let staggerSteps = 12;
   animatedMarbles = [];
+  actualBuckets = [0, 0, 0, 0, 0];
+  let landedLanes = new Set();
   
   let animInterval = setInterval(() => {
     currentStep++;
@@ -435,6 +439,11 @@ function releaseMarbles() {
           let x = p1.x + (p2.x - p1.x) * frac;
           let y = p1.y + (p2.y - p1.y) * frac;
           animatedMarbles.push({x, y});
+        } else {
+          if (!landedLanes.has(laneIdx)) {
+            landedLanes.add(laneIdx);
+            actualBuckets[laneBuckets[laneIdx]]++;
+          }
         }
       }
     });
