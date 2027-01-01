@@ -22,7 +22,7 @@ const BOARD_COORDS = [
 ];
 
 const TOP_LANES = [44, 88, 133, 178, 222, 267, 311, 356];
-const BUCKET_X = [80, 140, 200, 260, 320];
+const BUCKET_X = [70, 135, 200, 265, 330];
 
 let board = Array(10).fill(null);
 let solution = Array(10).fill(null);
@@ -303,8 +303,8 @@ function render() {
     let textCol = isMatch ? '#4ade80' : '#cbd5e1';
     html += `
       <g transform="translate(${bx}, 320)">
-        <rect x="-24" y="0" width="48" height="24" rx="5" fill="#1e293b" stroke="${strokeCol}" stroke-width="2"/>
-        <text x="0" y="15" font-size="10" fill="${textCol}" text-anchor="middle" font-weight="bold">${actualBuckets[idx]}/${targetBuckets[idx]}</text>
+        <rect x="-29" y="0" width="58" height="24" rx="5" fill="#1e293b" stroke="${strokeCol}" stroke-width="2"/>
+        <text x="0" y="15.5" font-size="12" fill="${textCol}" text-anchor="middle" font-weight="bold">${actualBuckets[idx]}/${targetBuckets[idx]}</text>
       </g>
     `;
   });
@@ -498,6 +498,28 @@ document.getElementById('btnToggleTile').addEventListener('click', () => {
   document.getElementById('btnToggleTile').classList.toggle('active', showTileHint);
   render();
   updateStatus(showTileHint ? 'Tile Hint enabled.' : 'Tile Hint disabled.');
+});
+
+const helpModal = document.getElementById('helpModal');
+document.getElementById('btnHelp').addEventListener('click', () => {
+  helpModal.classList.remove('hidden');
+  helpModal.classList.add('flex');
+});
+document.getElementById('btnCloseHelp').addEventListener('click', () => {
+  helpModal.classList.remove('flex');
+  helpModal.classList.add('hidden');
+});
+helpModal.addEventListener('click', (e) => {
+  if (e.target === helpModal) {
+    helpModal.classList.remove('flex');
+    helpModal.classList.add('hidden');
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !helpModal.classList.contains('hidden')) {
+    helpModal.classList.remove('flex');
+    helpModal.classList.add('hidden');
+  }
 });
 
 window.addEventListener('DOMContentLoaded', initGame);

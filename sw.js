@@ -1,9 +1,11 @@
-const CACHE_NAME = 'marble-circuit-v1.1';
+const CACHE_NAME = 'marble-circuit-v1.2';
 const ASSETS = [
   './index.html',
   './manifest.json',
   './sw.js',
-  './game.js'
+  './game.js',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
